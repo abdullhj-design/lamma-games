@@ -721,7 +721,7 @@ const TXD={"homeDate": "الأربعاء 2 ديسمبر · لمّة زلفوني
 const TXL={"homeDate": "📅 التاريخ والمكان (فوق الصفحة الرئيسية)", "welBoy": "👋 ترحيب اللاعب (الأولاد)", "welGirl": "👋 ترحيب اللاعبة (البنات)", "open": "🎬 بطاقة الافتتاح (الشاشة الكبيرة)", "post": "🇸🇦 بطاقة بعد النشيد", "rules": "📜 الشروط", "k1Boy": "🚫 الغش أول مرة (الأولاد)", "k1Girl": "🚫 الغش أول مرة (البنات)", "k2Boy": "🚫 الغش ثاني مرة (الأولاد)", "k2Girl": "🚫 الغش ثاني مرة (البنات)", "k3Boy": "🚫 الغش ثالث مرة (الأولاد)", "k3Girl": "🚫 الغش ثالث مرة (البنات)", "fin1": "🏆 إعلان الأبطال: الجملة الأولى", "fin2": "🏆 إعلان الأبطال: الجملة الثانية ({name} = اسم البطل)", "trans": "👀 بطاقة «ما خلصنا» (بعد المنصة)", "closing": "🤍 بطاقة الختام (بعد تقييم اللجان)"};
 const T=k=>(C.texts&&typeof C.texts[k]==='string'&&C.texts[k].trim())?C.texts[k]:TXD[k];
 function txInline(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/==(.+?)==/g,'<b style="color:var(--ochre)">$1</b>')}
-function txHtml(k,o={}){const nm=o.name!=null?o.name:'';return T(k).split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const x=v=>txInline(v).replace(/\{name\}/g,o.rawName?nm:esc(nm));
+function txHtml(k,o={}){const nm=o.name!=null?o.name:'';let src=T(k);if(o.stopAt){const a=src.split('\n'),i=a.findIndex(l=>l.includes(o.stopAt));if(i>0)src=a.slice(0,i).join('\n')}return src.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const x=v=>txInline(v).replace(/\{name\}/g,o.rawName?nm:esc(nm));
   if(l.startsWith('## '))return `<div class="big"${o.h2?` style="${o.h2}"`:''}>${x(l.slice(3))}</div>`;if(l.startsWith('# '))return `<div class="huge" style="${o.h1||''}">${x(l.slice(2))}</div>`;return `<p${o.p?` style="${o.p}"`:''}>${x(l)}</p>`}).join('')}
 const MCQ_DEF=[{"q": "كم أقصى عدد لأيام شهر رمضان؟", "o": ["30", "29", "31"]}, {"q": "ما الدولة الأكثر سكاناً في العالم؟", "o": ["الهند", "الصين", "أمريكا"]}, {"q": "ما أطول عظمة في جسم الإنسان؟", "o": ["عظمة الفخذ", "عظمة الساق", "عظمة العضد"]}, {"q": "كم عدد حروف اللغة العربية؟", "o": ["28", "26", "29"]}, {"q": "ما عاصمة إسبانيا؟", "o": ["مدريد", "برشلونة", "إشبيلية"]}, {"q": "من أول من أسلم من الصبيان؟", "o": ["علي بن أبي طالب", "الزبير بن العوام", "زيد بن حارثة"]}, {"q": "ما العنصر الكيميائي الذي رمزه O؟", "o": ["الأكسجين", "الذهب", "الأوزون"]}, {"q": "من بطل كأس العالم 2018؟", "o": ["فرنسا", "كرواتيا", "البرازيل"]}, {"q": "كم يستغرق ضوء الشمس ليصل إلى الأرض تقريباً؟", "o": ["8 دقائق", "8 ثوانٍ", "ساعة"]}, {"q": "كم عدد آيات سورة الفاتحة؟", "o": ["7", "6", "8"]}, {"q": "ما عاصمة الإمارات؟", "o": ["أبوظبي", "دبي", "الشارقة"]}, {"q": "ما أصلب مادة طبيعية؟", "o": ["الألماس", "الحديد", "الجرانيت"]}, {"q": "ما النادي السعودي الملقب بـ«العميد»؟", "o": ["الاتحاد", "النصر", "الشباب"]}, {"q": "ما أطول نهر في أوروبا؟", "o": ["الفولغا", "الدانوب", "الراين"]}, {"q": "أي هذه الحيوانات أطول عمراً؟", "o": ["السلحفاة", "الفيل", "الحصان"]}, {"q": "في أي سنة أُطلقت رؤية السعودية 2030؟", "o": ["2016", "2015", "2017"]}, {"q": "كم عدد الأسنان اللبنية عند الطفل؟", "o": ["20", "24", "32"]}, {"q": "ما الكوكب الأقرب إلى الأرض في الحجم؟", "o": ["الزهرة", "المريخ", "عطارد"]}, {"q": "كم مرة فاز المنتخب السعودي بكأس آسيا؟", "o": ["3", "2", "4"]}, {"q": "ما المعدن السائل في درجة حرارة الغرفة؟", "o": ["الزئبق", "الرصاص", "الألمنيوم"]}];
 function normalize(j){
@@ -1409,6 +1409,8 @@ function finaleView(){const f=S.fin;if(!f)return '';
   const pairW=top.some(isPair),mem=top.map(x=>isPair(x)&&x.t?x.t:x.n+(x.t?' «'+x.t+'»':'')).join(' و'),champ=pairW||top.length>1?'أبطال':isGirl(top[0].n)?'بطلة':'بطل';
   if(k==='champ')return `<div class="stage evstage wincard finale"><span class="place">🥇 ${top.map(x=>esc(x.n)).join(' و')}</span>
     <div class="huge">مبروك ${esc(top.map(x=>isPair(x)&&x.t?x.t:x.n).join(' و'))}</div>${!pairW&&top.length===1&&top[0].t?`<div class="mid ttl" style="margin:0;font-size:clamp(1.8rem,4.5vw,3rem)">«${esc(top[0].t)}»</div>`:''}<div class="who" style="animation:none;font-size:clamp(2.2rem,7vw,4.4rem)">${champ} لمّة زلفونيا 🏆</div></div>`;
+  if(k==='trans'&&!C.comms.length&&!S.jg){if(S.fin.cl)return closingCard();return `<button class="stage finale fintrans" data-act="finCl">${txHtml('trans',{stopAt:'بس لحظة',h1:'font-size:clamp(2.1rem,6vw,3.8rem)',p:'margin:0;font-size:clamp(1.2rem,2.8vw,1.8rem)'})}
+    <div class="big" dir="ltr" style="letter-spacing:.06em">ZULFONIA 🤍</div></button>`}
   if(k==='trans')return `<button class="stage finale fintrans" data-act="jgOpen">${txHtml('trans',{h1:'font-size:clamp(2.1rem,6vw,3.8rem)',p:'margin:0;font-size:clamp(1.2rem,2.8vw,1.8rem)'})}
     <div class="big" dir="ltr" style="letter-spacing:.06em">ZULFONIA 🤍</div></button>`;
   const g1=f.groups[L],g2=L>=1?f.groups[L-1]:null,g3=L>=2?f.groups[L-2]:null;
@@ -1688,6 +1690,7 @@ function applyUpdate(u){let n=0;for(const op of (u.ops||[])){
   else if(op.op==='setBell'&&Array.isArray(op.qs)){const v=op.qs.map(x=>x.q+' | '+x.a).join('\n');if(D.bellQs!==v){D.bellQs=v;n++}}
   else if(op.op==='setMcq'&&Array.isArray(op.qs)){const v=op.qs.map(x=>[x.q,...x.o].join(' | ')).join('\n');if(D.mcq!==v){D.mcq=v;n++}}
   else if(op.op==='setLists'&&Array.isArray(op.lists)){const v=op.lists.map(x=>x.q+' | '+x.a.join('، ')).join('\n');if(D.lists!==v){D.lists=v;n++}}
+  else if(op.op==='clearJudging'){if(D.comms){D.comms='';n++}if(D.judgeNames){D.judgeNames='';n++}if(D.judgePin){D.judgePin='';n++}}
   else if(op.op==='replaceEvent'&&op.event){const i=D.events.findIndex(x=>x.title===op.event.title);if(i>=0)D.events[i]=op.event;else D.events.push(op.event);n++}}
   return n}
 async function loadAssets(){if(assetsNS||!window.claude||!window.claude.use)return;try{assetsNS=await window.claude.use('assets')}catch(e){assetsNS=null}if(S.view==='admin')render()}
@@ -2630,6 +2633,7 @@ $app.addEventListener('click',e=>{
     case 'adminSave':saveAdmin();break;
     case 'updApply':{const u=(S.updates||[]).find(x=>x.id===b.dataset.id);if(!u)break;const n=applyUpdate(u);D.applied.push(u.id);S.saveOk=true;S.saveMsg=n?`انطبق «${clean(u.title,60)}» ✓ اضغط «احفظ» عشان يثبت.`:'ما لقيت المكان اللي ينطبق عليه التحديث.';render();break}
     case 'tab':S.tab=b.dataset.v;render();break;
+    case 'finCl':if(S.fin){S.fin.cl=true;emitState();render()}break;
     case 'jgOpen':if(S.view==='finale'){stopChamp();fwStop()}S.jgFrom=S.view==='judging'?S.jgFrom:S.view;
       if(!S.jg||(!Object.keys(S.jg.votes).length&&!S.jg.revealed&&JSON.stringify([S.jg.comms,S.jg.crit])!==JSON.stringify([C.comms,C.crit])))newJg();
       S.view='judging';closeBuzz();jgCollect();if(S.jg.ready&&!S.jg.revealed)jgReveal();emitState();render();window.scrollTo({top:0});break;
