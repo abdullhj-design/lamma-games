@@ -236,6 +236,26 @@ label.up input{position:absolute;opacity:0;width:1px;height:1px}
 .acard .acd{font-family:var(--display);font-size:clamp(4rem,14vw,7rem);line-height:1;color:var(--red)}
 .acard .asub{margin:0;font-size:1.15rem}
 .acard .btn-big{min-width:200px;font-size:1.4rem}
+.alarm.bust{background:repeating-linear-gradient(135deg,#3a0000 0 60px,#520606 60px 120px);overflow:hidden}
+.alarm.bust:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,40,40,.35),rgba(0,0,0,.75) 75%);animation:bustPulse 1s ease-in-out infinite alternate}
+@keyframes bustPulse{from{opacity:.7}to{opacity:1}}
+.alarm.bust{flex-direction:column;gap:14px}.alarm.bust .acard{padding:12px 18px;gap:6px}.alarm.bust .acard .aicon{font-size:2rem}.alarm.bust .acard .big{font-size:1.5rem}.alarm.bust .acard .acd{font-size:2.6rem}.alarm.bust .acard .btn-big{font-size:1.1rem;min-width:140px}.alarm.bust .acards{width:min(560px,100%);position:relative;z-index:2}
+.btape{position:absolute;pointer-events:none;left:0;right:0;height:clamp(40px,6vh,64px);background:#ffd400;color:#111;font-family:var(--display);font-size:clamp(1.2rem,3.2vh,2.2rem);display:flex;align-items:center;white-space:nowrap;overflow:hidden;z-index:1;direction:rtl}
+.btape span{display:inline-block;animation:tapeRun 12s linear infinite}
+.btape.t1{top:4%;transform:rotate(-2deg) scaleX(1.08)}.btape.t2{bottom:4%;transform:rotate(2deg) scaleX(1.08)}.btape.t2 span{animation-direction:reverse}
+@keyframes tapeRun{from{transform:translateX(0)}to{transform:translateX(50%)}}
+.bustc{position:relative;z-index:2;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,18px);animation:pop .35s ease-out}
+.bustc .bsiren{font-size:clamp(3.5rem,11vh,7rem);line-height:1;filter:drop-shadow(0 0 30px #ff2a2a);animation:shake .5s ease-in-out .35s 3}
+.bustc .bh{font-family:var(--display);font-size:clamp(3rem,13vh,8.5rem);line-height:1.1;text-shadow:0 0 40px #ff2a2a,0 6px 0 #6b0000}
+.bustc .bcard{background:rgba(0,0,0,.55);border:3px solid #ff4d4d;border-radius:28px;padding:clamp(12px,2.4vh,22px) clamp(20px,4vw,50px);display:flex;align-items:center;gap:clamp(14px,2.4vw,30px);text-align:right}
+.bustc .bav{width:clamp(64px,10vh,110px);height:clamp(64px,10vh,110px);border-radius:50%;background:#7a1010;border:4px solid #ff4d4d;display:flex;align-items:center;justify-content:center;font-size:clamp(2.2rem,6vh,4rem);flex:none}
+.bustc .bnm{font-family:var(--display);font-size:clamp(2.2rem,7vh,4.6rem);line-height:1.15}
+.bustc .bd{font-size:clamp(1rem,2.6vh,1.6rem);color:#ffc9c9}
+.bustc .bpen{font-size:clamp(1.1rem,3.2vh,2rem);background:#ff2a2a;padding:10px 30px;border-radius:40px;font-weight:700}
+.bustc .row button{font-size:1.2rem;min-width:150px}
+.cheatlog{margin-top:14px;text-align:right}.cheatlog summary{cursor:pointer;font-weight:700}
+.cheatlog table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.95rem}.cheatlog td{padding:6px 8px;border-top:1px solid var(--line,#ddd);vertical-align:middle}
+.cheatlog .undone td{opacity:.5}.cheatlog .undone td:not(:last-child){text-decoration:line-through}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .mark{color:var(--red);margin-inline-start:4px}
 .kickx{padding:2px 9px;border-radius:99px;font-size:.95rem;line-height:1.4}
@@ -842,6 +862,7 @@ S.bq=(()=>{const d=LS.get('bq',null);return d&&typeof d.i==='number'?d:{i:-1}})(
 S.cheat=(()=>{const d=LS.get('cheat',null);return d&&typeof d==='object'&&d.strikes&&d.banned&&d.qban?{qn:+d.qn||0,gs:+d.gs||0,gk:d.gk||'',gban:{},...d}:{qn:0,gs:0,gk:'',strikes:{},banned:{},qban:{},gban:{}}})();
 const saveCheat=()=>LS.set('cheat',S.cheat);
 S.alerts=[];S.pstat=new Map();S.marks={};
+const VNAME={spy:'برا السالفة',charades:'مثّلها',buzz:'الأسرع',bell:'فقرة الجرس',event:'الفعالية',lists:'30 ثانية',mcq:'تحدي المعلومات',aunts:'فقرة الخالات',who:'من أكون؟',letters:'حروف وثواني',pic:'اكشف الصورة',link:'وش الرابط؟',mines:'حقل الألغام'};
 const ARMED=['spy','charades','buzz','bell','event','lists','mcq','aunts','who','letters','pic','link'];
 const isBanned=k=>!!S.cheat.banned[k];
 /* ---------- الإنذارات: 🟨 no answer this question, 🟨🟨 + −1 point, 🟥 one minute out + −2, then reset ---------- */
@@ -1099,6 +1120,7 @@ function strike(k,name,perm){
   const t=C.teamsOn?teamOfKey(k):null;if(t!==null){const d=Math.min(C.cheatPenalty,S.teams[t].score);S.teams[t].score-=d;u.team=t;u.ded=d;saveTeams()}
   const b=S.bz,o=b.order.find(o=>o.key===k);if(o&&!b.awarded&&!(b.fail||[]).includes(o.peer)){b.fail=(b.fail||[]).concat(o.peer)}
   if(S.view==='letters')hlCheat(scoreKey(k),n);
+  c.log=(c.log||[]).concat({...u,id:Date.now()+Math.random(),name,t:Date.now(),v:S.view,perm:!!perm,undone:false}).slice(-200);u.id=c.log[c.log.length-1].id;
   saveCheat();emitState();return u;
 }
 function unstrike(u){
@@ -1107,7 +1129,12 @@ function unstrike(u){
   if(u.team!==null&&u.ded){S.teams[u.team].score+=u.ded;saveTeams()}
   saveCheat();emitState();
 }
-function alertKick(a){a.u=strike(a.k,a.name,false);a.ph='kicked';a.end=Date.now()+12000;sirenSync();beep(220,.6);render()}
+const logEntry=id=>(S.cheat.log||[]).find(e=>e.id===id);
+const lastActive=k=>{const l=(S.cheat.log||[]).filter(e=>e.k===k&&!e.undone);const e=l[l.length-1];return e&&(S.cheat.strikes[k]||0)===e.n?e:null};
+function pardon(id){const e=logEntry(id);if(!e||e.undone)return false;if((S.cheat.strikes[e.k]||0)!==e.n){toast('ما ينفع العفو عن هذي… فيه مخالفة أحدث منها');return false}
+  unstrike(e);e.undone=true;delete S.marks[e.k];saveCheat();emitState();toast('↩️ تم العفو عن '+e.name+(e.ded||e.solo?' ورجعت النقاط':''));return true}
+function bustSound(){[0,1,2,3,4,5].forEach(i=>setTimeout(()=>beep(i%2?660:930,.22),i*250))}
+function alertKick(a){a.u=strike(a.k,a.name,false);a.ph='kicked';a.end=Date.now()+8000;sirenSync();bustSound();render()}
 const siren={o:null};
 function sirenSync(){const on=role==='host'&&S.alerts.some(a=>a.ph==='wait');try{
   if(on&&!siren.o){const a=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());if(a.state==='suspended')a.resume();
@@ -1116,14 +1143,24 @@ function sirenSync(){const on=role==='host'&&S.alerts.some(a=>a.ph==='wait');try
   if(!on&&siren.o){siren.o.stop();siren.l.stop();siren.o=null}}catch(e){siren.o=null}}
 function alarmView(){
   if(!S.alerts.length||S.view==='admin'||role!=='host'||!S.loaded||!hostAllowed())return '';
-  return `<div class="alarm" role="alertdialog" aria-live="assertive"><div class="acards">${S.alerts.map(a=>{const k=esc(a.k);
+  const bust=S.alerts.find(a=>a.ph==='kicked');
+  const bustHtml=bust?(()=>{const a=bust,u=a.u||{},k=esc(a.k),tn=u.team!=null&&S.teams[u.team]?S.teams[u.team].name:'',vn=VNAME[(logEntry(u.id)||{}).v]||'';
+    const pen=(u.n>=3?'🚫 الإنذار الثالث: طرد من البطولة':u.n===2?'⛔ الإنذار الثاني: طرد من الجولة':'⛔ الإنذار الأول: طرد من السؤال')+(u.ded?` · −${u.ded} ${tn?'من '+esc(tn):''}`:'')+(u.solo?` · −${u.solo}`:'');
+    const tape=t=>`<span>${(t+' ').repeat(16)}</span>`;
+    return `<div class="btape t1">${tape('🚨 تم رصد غش')}</div><div class="btape t2">${tape('👁️ الجميع مراقب')}</div>
+    <div class="bustc"><div class="bsiren">🚨</div><div class="bh">تم رصد غش!</div>
+    <div class="bcard"><div class="bav">👤</div><div><div class="bnm">${esc(a.name)}${tn&&tn!==a.name?` <span style="font-size:.55em;opacity:.85">· ${esc(tn)}</span>`:''}</div><div class="bd">${gx(a.name,'طلع','طلعت')} من الصفحة وما ${gx(a.name,'رجع','رجعت')} خلال 5 ثواني${vn?' · '+esc(vn):''}</div></div></div>
+    <div class="bpen">${pen}</div>
+    <div class="row" style="justify-content:center"><button class="btn-ink" data-act="alClose" data-k="${k}">تمام</button><button data-act="alPardon" data-k="${k}">↩️ عفو</button></div></div>`})():'';
+  const rest=S.alerts.filter(a=>a!==bust);
+  return `<div class="alarm${bust?' bust':''}" role="alertdialog" aria-live="assertive">${bust?bustHtml:''}${rest.length||!bust?`<div class="acards">${rest.map(a=>{const k=esc(a.k);
     if(a.ph==='wait')return `<div class="acard wait"><div class="aicon">⚠️</div><div class="big">${esc(a.name)} ${gx(a.name,'طلع','طلعت')} من الموقع</div>
       <div class="acd" data-cd="${a.end}">${Math.max(0,Math.ceil((a.end-Date.now())/1000))}</div><p class="asub muted">${gx(a.name,'إذا ما رجع ينطرد تلقائي','إذا ما رجعت تنطرد تلقائي')}</p>
       <button class="btn-red btn-big" data-act="alKick" data-k="${k}">${gx(a.name,'اطرده','اطردها')}</button></div>`;
     if(a.ph==='back')return `<div class="acard back"><div class="aicon">✓</div><div class="big">${esc(a.name)} ${gx(a.name,'رجع','رجعت')}</div></div>`;
     const u=a.u||{};const sub=(u.n>=3?'طرد من البطولة وسحب الجوائز 🚫':u.n===2?'طرد من الجولة + خصم 3 نقاط':'طرد من السؤال (الإنذار الأول)')+(u.team!==null&&u.ded?` + ${u.ded} ${u.ded===1?'نقطة':'نقاط'} من ${esc(S.teams[u.team].name)}`:'');
     return `<div class="acard"><div class="aicon">🚫</div><div class="big">تم طرد ${esc(a.name)}</div><p class="asub">${sub}</p>
-      <div class="row" style="justify-content:center"><button class="btn-ink btn-big" data-act="alClose" data-k="${k}">تمام</button></div></div>`}).join('')}</div></div>`;
+      <div class="row" style="justify-content:center"><button class="btn-ink btn-big" data-act="alClose" data-k="${k}">تمام</button></div></div>`}).join('')}</div>`:''}</div>`;
 }
 let alarmSig='';
 function syncAlarm(){const html=alarmView(),sig=html.replace(/data-cd="\d+">\d+</,'');if(sig===alarmSig)return;alarmSig=sig;
@@ -1131,8 +1168,15 @@ function syncAlarm(){const html=alarmView(),sig=html.replace(/data-cd="\d+">\d+<
   if(!el){el=document.createElement('div');el.id='alarmRoot';document.body.appendChild(el);
     el.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const k=b.dataset.k;
       if(b.dataset.act==='alKick'){const a=S.alerts.find(x=>x.k===k&&x.ph==='wait');if(a)alertKick(a)}
-      if(b.dataset.act==='alClose'){S.alerts=S.alerts.filter(x=>x.k!==k);sirenSync();render()}})}
+      if(b.dataset.act==='alClose'){S.alerts=S.alerts.filter(x=>x.k!==k);sirenSync();render()}
+      if(b.dataset.act==='alPardon'){const a=S.alerts.find(x=>x.k===k&&x.ph==='kicked');if(a&&a.u&&pardon(a.u.id)){S.alerts=S.alerts.filter(x=>x!==a);sirenSync();render()}}})}
   el.innerHTML=html}
+function cheatLog(){const l=(S.cheat.log||[]);if(!l.length||role!=='host')return '';
+  const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const lv=e=>e.perm?'طرد يدوي من البطولة':e.n>=3?'طرد من البطولة':e.n===2?'طرد من الجولة':'طرد من السؤال';
+  return `<details class="cheatlog"><summary>📋 سجل الغش (${l.length})</summary><table>${l.slice().reverse().map(e=>{const act=lastActive(e.k);const tn=e.team!=null&&S.teams[e.team]?S.teams[e.team].name:'';
+    return `<tr class="${e.undone?'undone':''}"><td>${hm(e.t)}</td><td><b>${esc(e.name)}</b>${tn&&tn!==e.name?` <span class="muted small">(${esc(tn)})</span>`:''}</td><td class="muted small">${esc(VNAME[e.v]||'')}</td><td>${lv(e)}${e.ded?` · −${e.ded}`:''}${e.solo?` · −${e.solo}`:''}</td>
+    <td>${e.undone?'<span class="muted small">تم العفو ↩️</span>':act&&act.id===e.id?`<button class="link" data-act="logPardon" data-id="${e.id}">↩️ عفو</button>`:''}</td></tr>`}).join('')}</table></details>`}
 function bannedList(){const b=Object.entries(S.cheat.banned);if(!b.length)return '';
   return `<div class="banlist"><div class="lbl">المطرودين 🚫 (${b.length})</div><div class="chips" style="justify-content:center">${b.map(([k,n])=>`<span class="chip">${esc(n)}<button class="link" data-act="unban" data-k="${esc(k)}">رجّعه</button></span>`).join('')}</div></div>`}
 const kickBtn=(k,n)=>k&&!String(k).startsWith('l:')?`<button class="kickx" data-act="manKick" data-k="${esc(k)}" data-n="${esc(n)}" title="اطرده من البطولة" aria-label="اطرد ${esc(n)}">🚫</button>`:'';
@@ -1293,7 +1337,7 @@ function rankingView(){
     ${l.length?`<ol class="order rank">${l.map((x,i)=>`<li class="ob"><span class="n">${rankOfScore(l,i)}</span><span style="flex:1">${withTitle(x.name,x.key)}${markOf(x.key)}</span>${kickBtn(x.key,x.name)}
       <button data-act="soloPt" data-k="${esc(x.key)}" data-n="${esc(x.name)}" data-d="-1" aria-label="أنقص نقطة">−</button><span class="ts" style="min-width:2ch;text-align:center">${x.score}</span><button data-act="soloPt" data-k="${esc(x.key)}" data-n="${esc(x.name)}" data-d="1" aria-label="أضف نقطة">+</button></li>`).join('')}</ol>`
       :''}
-    ${bannedList()}</div>`;
+    ${bannedList()}${cheatLog()}</div>`;
 }
 function soloAwardRow(disabledKeys,first){const l=soloPlayers();if(!l.length)return '<p class="muted small" style="margin:0">ما فيه لاعبين منضمين لتوزيع النقاط.</p>';
   const ord=first?[...l.filter(x=>x.key===first.key),...l.filter(x=>x.key!==first.key)]:l;
@@ -2698,7 +2742,9 @@ $app.addEventListener('click',e=>{
     case 'alClose':S.alerts=S.alerts.filter(x=>x.k!==b.dataset.k);sirenSync();render();break;
     case 'alUndo':{const a=S.alerts.find(x=>x.k===b.dataset.k&&x.ph==='kicked');if(!a)break;unstrike(a.u);delete S.marks[a.k];S.alerts=S.alerts.filter(x=>x!==a);toast('رجّعنا '+a.name+' ونقاطه');render();break}
     case 'manKick':{if(b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='اطرده؟';b.classList.add('btn-red');break}strike(b.dataset.k,b.dataset.n,true);toast('تم طرد '+b.dataset.n+' 🚫');render();break}
-    case 'unban':{const k=b.dataset.k,n=S.cheat.banned[k];if(S.cheat.gban)delete S.cheat.gban[k];delete S.cheat.banned[k];delete S.cheat.strikes[k];delete S.cheat.qban[k];delete S.marks[k];saveCheat();emitState();toast('رجع '+(n||'اللاعب'));render();break}
+    case 'logPardon':{const id=+b.dataset.id;if(pardon(id))render();break}
+    case 'alPardon':{const a=S.alerts.find(x=>x.k===b.dataset.k&&x.ph==='kicked');if(a&&a.u&&pardon(a.u.id)){S.alerts=S.alerts.filter(x=>x!==a);sirenSync();render()}break}
+    case 'unban':{const k=b.dataset.k,n=S.cheat.banned[k];{const e=lastActive(k);if(e){if(e.solo!=null){const sc=S.solo.scores[e.sk||e.k];if(sc){sc.score+=e.solo;saveSolo()}}if(e.team!=null&&e.ded&&S.teams[e.team]){S.teams[e.team].score+=e.ded;saveTeams()}e.undone=true}}if(S.cheat.gban)delete S.cheat.gban[k];delete S.cheat.banned[k];delete S.cheat.strikes[k];delete S.cheat.qban[k];delete S.marks[k];saveCheat();emitState();toast('رجع '+(n||'اللاعب'));render();break}
     /* player */
     case 'pteam':P.team=+b.dataset.t;LS.set('pteam',P.team);if(P.joined)sendPresence();render();break;
     case 'flip':P.revealed=!P.revealed;render();break;
